@@ -1,3 +1,4 @@
+<!-- Status: atual. Última verificação: 2026-12-25 contra o código em f335e07 (as 15 ferramentas da tabela conferem com src/licitacoes_mcp/server.py; APIs ao vivo não reconsultadas). Dono: instalação, uso e resumo das ferramentas; a lista canônica é server.py e muda junto. Índice e regras: AGENTS.md, seção Documentação. -->
 # licitacoes-mcp
 
 [![cYoren/licitacoes-mcp MCP server](https://glama.ai/mcp/servers/cYoren/licitacoes-mcp/badges/score.svg)](https://glama.ai/mcp/servers/cYoren/licitacoes-mcp)
@@ -117,10 +118,6 @@ pytest -m "not live"        # só os testes offline
 ## Aviso
 
 Projeto independente, sem vínculo com o governo federal. Os dados são públicos e de responsabilidade dos órgãos emissores. Confirme sempre no edital original antes de qualquer decisão — este servidor acelera a descoberta, não substitui a leitura do documento.
-
-## Licença
-
-MIT. Veja [LICENSE](LICENSE).
 
 ## Licença e nome
 

@@ -1,5 +1,5 @@
+<!-- Status: atual. Última verificação: 2026-12-25. Dono: termos de contribuição e sign-off; o texto da licença é o LICENSE. Índice: AGENTS.md, seção Documentação. -->
 # Contribuindo
-
 
 ## Licensing of contributions
 
