@@ -1,3 +1,4 @@
+<!-- Status: atual. Última verificação: 2026-12-25 (APIs ao vivo não reconsultadas). Dono: regras duras, comportamento das fontes e índice da documentação. -->
 # licitacoes-mcp agent contract
 
 ## Mission and canonical location
@@ -50,9 +51,10 @@ Repositório público. Antes de publicar: sem credencial, sem dado pessoal, sem 
 ## Documentação
 
 Este arquivo é o índice da documentação: são só três arquivos Markdown e
-não há pasta `docs/`. Precedência quando as fontes divergem: código e as
-APIs oficiais primeiro, depois este contrato, depois o README, depois o
-CONTRIBUTING. Documento sem cabeçalho de status, data ou linha neste índice
+não há pasta `docs/`. Precedência para fatos, quando as fontes
+divergem: código e as APIs oficiais primeiro, depois este contrato, depois o
+README, depois o CONTRIBUTING. As Hard rules não entram nessa ordem: se o
+código as contraria, o errado é o código. Documento sem cabeçalho de status, data ou linha neste índice
 é não verificado: confira contra o código antes de citar.
 
 | Arquivo | Status | É dono de |
@@ -67,19 +69,20 @@ Donos canônicos, um por fato. Os outros arquivos apontam, não copiam:
   ferramenta é texto carregado pelo cliente MCP, não é documentação: sem
   cabeçalho de status dentro dela.
 - Caminhos e comportamento das fontes: código em
-  `src/licitacoes_mcp/sources.py` e `client.py`, com o resumo datado na
+  `src/licitacoes_mcp/sources.py` e `client.py`, com o resumo na
   seção Known source behaviour acima. Se o comportamento mudar, os dois
   mudam no mesmo PR; o README não repete esse resumo além do mínimo para
   uso.
-- Versão, dependências e comandos de teste: `pyproject.toml`. Documento
-  não copia número de versão.
+- Versão, dependências e configuração do pytest: `pyproject.toml`. Documento
+  não copia número de versão. Comandos de teste: seção Verification before
+  commit acima.
 - Licença: `LICENSE`. Nome e listagens: seção Licença e nome do README.
 
 Regras de escrita:
 
 - Documento novo entra, no mesmo PR, com linha neste índice e cabeçalho de
   status (atual, substituído, arquivado ou histórico, com data da última
-  verificação, dono e linha de substitui ou expira). Com três arquivos,
+  verificação, dono e, se houver, o que ele substitui ou quando expira). Com três arquivos,
   documento novo quase sempre é sinal de que o dono canônico devia crescer:
   estenda o dono ou aponte para ele antes de criar arquivo.
 - Auditoria, plano, handoff e relatório de status nascem históricos: data
