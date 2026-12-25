@@ -46,3 +46,47 @@ Um endpoint novo só entra depois de uma chamada real bem-sucedida registrada em
 
 Repositório público. Antes de publicar: sem credencial, sem dado pessoal, sem URL interna da VPS,
 `LICENSE` presente, `README` com uso verificável.
+
+## Documentação
+
+Este arquivo é o índice da documentação: são só três arquivos Markdown e
+não há pasta `docs/`. Precedência quando as fontes divergem: código e as
+APIs oficiais primeiro, depois este contrato, depois o README, depois o
+CONTRIBUTING. Documento sem cabeçalho de status, data ou linha neste índice
+é não verificado: confira contra o código antes de citar.
+
+| Arquivo | Status | É dono de |
+| --- | --- | --- |
+| `AGENTS.md` | atual | Regras duras, comportamento conhecido das fontes, índice e regras de escrita da documentação. |
+| `README.md` | atual | Instalação, uso e resumo das ferramentas para quem chega. A lista de ferramentas é cópia: quem manda é `src/licitacoes_mcp/server.py`, e a tabela do README muda no mesmo PR que adiciona, remove ou renomeia ferramenta. |
+| `CONTRIBUTING.md` | atual | Termos de licença das contribuições e sign-off. O texto da licença é o `LICENSE`; não copie termos dele para outro arquivo. |
+
+Donos canônicos, um por fato. Os outros arquivos apontam, não copiam:
+
+- Ferramentas e descrições: `src/licitacoes_mcp/server.py`. Descrição de
+  ferramenta é texto carregado pelo cliente MCP, não é documentação: sem
+  cabeçalho de status dentro dela.
+- Caminhos e comportamento das fontes: código em
+  `src/licitacoes_mcp/sources.py` e `client.py`, com o resumo datado na
+  seção Known source behaviour acima. Se o comportamento mudar, os dois
+  mudam no mesmo PR; o README não repete esse resumo além do mínimo para
+  uso.
+- Versão, dependências e comandos de teste: `pyproject.toml`. Documento
+  não copia número de versão.
+- Licença: `LICENSE`. Nome e listagens: seção Licença e nome do README.
+
+Regras de escrita:
+
+- Documento novo entra, no mesmo PR, com linha neste índice e cabeçalho de
+  status (atual, substituído, arquivado ou histórico, com data da última
+  verificação, dono e linha de substitui ou expira). Com três arquivos,
+  documento novo quase sempre é sinal de que o dono canônico devia crescer:
+  estenda o dono ou aponte para ele antes de criar arquivo.
+- Auditoria, plano, handoff e relatório de status nascem históricos: data
+  no cabeçalho, nunca linkados dos pontos de entrada como atuais. Se um
+  dia houver material assim, crie `docs/archive/` com banner em cada
+  arquivo e mova este índice para `docs/README.md` no mesmo PR.
+- Corrija ou sinalize documento errado no PR que descobriu o erro.
+- Saída gerada é carimbada com o gerador e nunca editada à mão.
+- Só nomes de credencial em documento, nunca valores. Este repositório não
+  usa credencial nenhuma: se um documento pedir uma, ele está errado.
