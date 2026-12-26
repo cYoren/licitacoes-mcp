@@ -13,6 +13,7 @@ e validados ao vivo. Ver ``tests/test_live.py``.
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from typing import Any
 
@@ -34,6 +35,25 @@ MODALIDADES: dict[int, str] = {
     12: "Credenciamento",
     13: "Leilao - Presencial",
 }
+
+
+def _cnpj_digits(cnpj: object) -> str:
+    """CNPJ as 14 digits, or ValueError. Path segments are never trusted raw:
+    an unvalidated cnpj could walk the URL to a different PNCP endpoint."""
+    digits = re.sub(r"[.\-/ ]", "", str(cnpj or ""))
+    if len(digits) != 14 or not digits.isdigit():
+        raise ValueError(f"CNPJ invalido: {cnpj!r}; informe os 14 digitos do orgao")
+    return digits
+
+
+def _ano_sequencial(ano: object, sequencial: object) -> tuple[int, int]:
+    try:
+        ano_int, seq_int = int(ano), int(sequencial)  # type: ignore[arg-type]
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"ano e sequencial devem ser numeros: {ano!r}, {sequencial!r}") from exc
+    if not 1900 <= ano_int <= 2100 or seq_int < 1:
+        raise ValueError(f"ano ou sequencial implausivel: {ano_int}, {seq_int}")
+    return ano_int, seq_int
 
 
 def iso_to_compact(value: str) -> str:
@@ -79,19 +99,28 @@ def url_oportunidades_abertas(data_final: str, modalidade: int, pagina: int, tam
 
 
 def url_contratacao(cnpj: str, ano: int, sequencial: int) -> str:
-    return f"{PNCP}/api/consulta/v1/orgaos/{cnpj}/compras/{ano}/{sequencial}"
+    ano, sequencial = _ano_sequencial(ano, sequencial)
+    return f"{PNCP}/api/consulta/v1/orgaos/{_cnpj_digits(cnpj)}/compras/{ano}/{sequencial}"
 
 
 def url_itens(cnpj: str, ano: int, sequencial: int) -> str:
-    return f"{PNCP}/api/pncp/v1/orgaos/{cnpj}/compras/{ano}/{sequencial}/itens"
+    ano, sequencial = _ano_sequencial(ano, sequencial)
+    return f"{PNCP}/api/pncp/v1/orgaos/{_cnpj_digits(cnpj)}/compras/{ano}/{sequencial}/itens"
 
 
 def url_arquivos(cnpj: str, ano: int, sequencial: int) -> str:
-    return f"{PNCP}/api/pncp/v1/orgaos/{cnpj}/compras/{ano}/{sequencial}/arquivos"
+    ano, sequencial = _ano_sequencial(ano, sequencial)
+    return f"{PNCP}/api/pncp/v1/orgaos/{_cnpj_digits(cnpj)}/compras/{ano}/{sequencial}/arquivos"
 
 
 def url_resultados(cnpj: str, ano: int, sequencial: int, numero_item: int) -> str:
-    return f"{PNCP}/api/pncp/v1/orgaos/{cnpj}/compras/{ano}/{sequencial}/itens/{numero_item}/resultados"
+    ano, sequencial = _ano_sequencial(ano, sequencial)
+    if int(numero_item) < 1:
+        raise ValueError(f"numero_item implausivel: {numero_item!r}")
+    return (
+        f"{PNCP}/api/pncp/v1/orgaos/{_cnpj_digits(cnpj)}/compras/{ano}/{sequencial}"
+        f"/itens/{int(numero_item)}/resultados"
+    )
 
 
 def url_contratos(data_inicial: str, data_final: str, pagina: int, tamanho_pagina: int) -> tuple[str, dict[str, Any]]:
@@ -163,14 +192,24 @@ def envelope(data: Any, pagina: int, tamanho_pagina: int) -> dict[str, Any]:
     if isinstance(data, list):
         resultados = data
         total = len(data)
-    else:
-        resultados = data.get("data") or data.get("resultado") or data.get("items") or []
-        total = (
-            data.get("totalRegistros")
-            or data.get("total")
-            or data.get("totalItems")
-            or len(resultados)
+    elif isinstance(data, dict):
+        resultados = next(
+            (data[key] for key in ("data", "resultado", "items") if isinstance(data.get(key), list)),
+            [],
         )
+        total = next(
+            (
+                data[key]
+                for key in ("totalRegistros", "total", "totalItems")
+                if isinstance(data.get(key), int)
+            ),
+            len(resultados),
+        )
+    else:
+        # A source answering a scalar or text is a broken source, not a crash
+        # in the tool: report an empty page the caller can reason about.
+        resultados = []
+        total = 0
 
     return {
         "pagina": pagina,
@@ -187,9 +226,11 @@ def link_pncp(cnpj: str | None, ano: object, sequencial: object) -> str:
     busca devolve ``item_url`` como ``/compras/...``, que responde 404, então a
     URL é sempre reconstruída a partir dos campos em vez de copiada.
     """
-    if cnpj and ano and sequencial:
-        return f"{PNCP}/app/editais/{cnpj}/{ano}/{sequencial}"
-    return PNCP
+    try:
+        ano_int, seq_int = _ano_sequencial(ano, sequencial)
+        return f"{PNCP}/app/editais/{_cnpj_digits(cnpj)}/{ano_int}/{seq_int}"
+    except ValueError:
+        return PNCP
 
 
 def resumir_edital(item: dict[str, Any]) -> dict[str, Any]:
@@ -198,6 +239,8 @@ def resumir_edital(item: dict[str, Any]) -> dict[str, Any]:
     O índice de busca devolve ~90 campos por documento; quase todos são ruído
     para triagem. Aqui ficam só os que decidem se vale abrir o edital.
     """
+    if not isinstance(item, dict):
+        item = {}
     return {
         "numero_controle_pncp": item.get("numero_controle_pncp"),
         "titulo": item.get("title"),
@@ -227,8 +270,12 @@ def resumir_contratacao(item: dict[str, Any]) -> dict[str, Any]:
     registros antigos o campo ``unidadeAdministrativa`` vem nulo, então os dois
     são aceitos.
     """
-    orgao = item.get("orgaoEntidade") or {}
-    unidade = item.get("unidadeOrgao") or item.get("unidadeAdministrativa") or {}
+    if not isinstance(item, dict):
+        item = {}
+    orgao = item.get("orgaoEntidade")
+    orgao = orgao if isinstance(orgao, dict) else {}
+    unidade = item.get("unidadeOrgao") or item.get("unidadeAdministrativa")
+    unidade = unidade if isinstance(unidade, dict) else {}
     return {
         "numero_controle_pncp": item.get("numeroControlePNCP"),
         "orgao": orgao.get("razaoSocial"),

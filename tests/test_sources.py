@@ -33,9 +33,9 @@ def test_contratacoes_publicadas_usa_data_compacta():
 
 
 def test_urls_de_detalhe():
-    assert sources.url_contratacao("123", 2026, 5).endswith("/api/consulta/v1/orgaos/123/compras/2026/5")
-    assert sources.url_itens("123", 2026, 5).endswith("/api/pncp/v1/orgaos/123/compras/2026/5/itens")
-    assert sources.url_resultados("123", 2026, 5, 2).endswith("/itens/2/resultados")
+    assert sources.url_contratacao("12345678000195", 2026, 5).endswith("/api/consulta/v1/orgaos/12345678000195/compras/2026/5")
+    assert sources.url_itens("12345678000195", 2026, 5).endswith("/api/pncp/v1/orgaos/12345678000195/compras/2026/5/itens")
+    assert sources.url_resultados("12345678000195", 2026, 5, 2).endswith("/itens/2/resultados")
 
 
 def test_envelope_uniformiza_data_e_items():
@@ -54,7 +54,7 @@ def test_envelope_trata_204_e_lista_pura():
 
 def test_link_pncp_usa_rota_do_portal():
     # /compras/... responde 404; a rota real do PNCP é /app/editais/...
-    assert sources.link_pncp("123", 2026, 5) == "https://pncp.gov.br/app/editais/123/2026/5"
+    assert sources.link_pncp("12345678000195", 2026, 5) == "https://pncp.gov.br/app/editais/12345678000195/2026/5"
     assert sources.link_pncp(None, 2026, 5) == sources.PNCP
 
 
@@ -78,7 +78,7 @@ def test_resumir_edital_extrai_campos_de_triagem():
 
 def test_resumir_contratacao_achata_orgao():
     r = sources.resumir_contratacao({
-        "orgaoEntidade": {"razaoSocial": "PREFEITURA X", "cnpj": "1"},
+        "orgaoEntidade": {"razaoSocial": "PREFEITURA X", "cnpj": "12345678000195"},
         "unidadeOrgao": {"ufSigla": "SP", "municipioNome": "Campinas"},
         "objetoCompra": "Merenda",
         "anoCompra": 2026,
@@ -87,4 +87,4 @@ def test_resumir_contratacao_achata_orgao():
     assert r["orgao"] == "PREFEITURA X"
     assert r["uf"] == "SP"
     assert r["objeto"] == "Merenda"
-    assert r["link_pncp"] == "https://pncp.gov.br/app/editais/1/2026/9"
+    assert r["link_pncp"] == "https://pncp.gov.br/app/editais/12345678000195/2026/9"
