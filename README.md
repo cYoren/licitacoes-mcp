@@ -1,14 +1,32 @@
-<!-- Status: atual. Última verificação: 2026-12-25 contra o código em f335e07 (as 15 ferramentas das tabelas conferem com src/licitacoes_mcp/server.py; APIs ao vivo não reconsultadas). Dono: instalação, uso e resumo das ferramentas; a lista canônica é server.py e muda junto. Índice e regras: AGENTS.md, seção Documentação. -->
-# licitacoes-mcp
+# licitacoes-mcp: servidor MCP de licitações públicas brasileiras (PNCP e Compras.gov.br)
 
 [![cYoren/licitacoes-mcp MCP server](https://glama.ai/mcp/servers/cYoren/licitacoes-mcp/badges/score.svg)](https://glama.ai/mcp/servers/cYoren/licitacoes-mcp)
 
 Servidor [MCP](https://modelcontextprotocol.io) somente-leitura para **licitações públicas brasileiras**. Conecta qualquer agente de IA (Claude, ChatGPT, Cursor, Hermes, agente próprio) às fontes oficiais de contratações públicas do Brasil, sem credencial e sem cadastro.
 
+
+> **In English:** licitacoes-mcp is a read-only Model Context Protocol (MCP) server
+> for Brazilian public procurement and government tenders. It lets an AI assistant
+> search open tenders (licitacoes), read tender notices and items, check who won and
+> at what price, and compare government prices, using official open data from PNCP
+> (Portal Nacional de Contratacoes Publicas) and Compras.gov.br. No API key, no
+> account, no write operations: it never submits a bid.
+
+## Para quem é
+
+- Empresas e profissionais que vendem para o governo e querem encontrar editais
+  abertos por tema, sem varrer portal por portal.
+- Quem analisa compras públicas, preços praticados, atas de registro de preços e
+  contratos de órgãos federais.
+- Desenvolvedores de agentes de IA que precisam de uma fonte oficial e somente-leitura
+  de contratações públicas brasileiras via MCP.
+
+São 15 ferramentas MCP, listadas abaixo. Requer Python 3.10 ou mais novo.
+
 Fontes cobertas:
 
-- **[PNCP](https://pncp.gov.br)** — Portal Nacional de Contratações Públicas (Lei 14.133/2021). Fonte nacional oficial.
-- **[Compras.gov.br Dados Abertos](https://dadosabertos.compras.gov.br)** — catálogo federal: fornecedores, preços, atas de registro de preços, contratos, indicadores.
+- **[PNCP](https://pncp.gov.br)**: Portal Nacional de Contratações Públicas (Lei 14.133/2021). Fonte nacional oficial.
+- **[Compras.gov.br Dados Abertos](https://dadosabertos.compras.gov.br)**: catálogo federal: fornecedores, preços, atas de registro de preços, contratos, indicadores.
 
 Os caminhos de API foram extraídos das especificações OpenAPI oficiais e validados ao vivo contra as duas fontes.
 
@@ -100,6 +118,14 @@ LICITACOES_MCP_TRANSPORT=streamable-http licitacoes-mcp
 4. `listar_atas_registro_precos(...)` ou `pesquisar_preco(...)` para calibrar preço.
 5. `listar_resultados_item(...)` para ver quem venceu e a quanto.
 
+## Exemplos de perguntas para o seu agente
+
+- "Encontre licitações abertas sobre capacitação de profissionais de saúde."
+- "Quais itens e valores estimados tem esta contratação do PNCP?"
+- "Quem venceu este item e por quanto?"
+- "Qual preço o governo federal pagou por este material?"
+- "Find open Brazilian government tenders about hospital equipment and compare prices."
+
 ## Notas de engenharia
 
 - `tamanhoPagina` mínimo de 10: as duas fontes rejeitam valores menores. O servidor corrige automaticamente.
@@ -117,11 +143,11 @@ pytest -m "not live"        # só os testes offline
 
 ## Aviso
 
-Projeto independente, sem vínculo com o governo federal. Os dados são públicos e de responsabilidade dos órgãos emissores. Confirme sempre no edital original antes de qualquer decisão — este servidor acelera a descoberta, não substitui a leitura do documento.
+Projeto independente, sem vínculo com o governo federal. Os dados são públicos e de responsabilidade dos órgãos emissores. Confirme sempre no edital original antes de qualquer decisão: este servidor acelera a descoberta, não substitui a leitura do documento.
 
 ## Licença e nome
 
-MIT, veja [LICENSE](LICENSE). O nome, o logo e as listagens nas lojas não fazem parte da cessão: um
+Apache-2.0, veja [LICENSE](LICENSE) e [NOTICE](NOTICE). Autor: Gustavo Marcelino (medhub). O nome, o logo e as listagens nas lojas não fazem parte da cessão: um
 fork publica com nome próprio.
 
 Contribuições seguem os termos de [CONTRIBUTING.md](CONTRIBUTING.md).
