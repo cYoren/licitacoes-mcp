@@ -1,0 +1,45 @@
+# licitacoes-mcp
+
+> Read-only Model Context Protocol (MCP) server for Brazilian public procurement
+> (licitacoes publicas). It lets an AI assistant search open government tenders,
+> read tender notices, items and results, and compare government prices, using
+> official open data from PNCP and Compras.gov.br. No API key, no account, and no
+> write operations: it never submits a bid. Author: Gustavo Marcelino (medhub).
+> License: Apache-2.0.
+
+## Install
+
+- Python 3.10 or newer.
+- Install: `pip install git+https://github.com/cYoren/licitacoes-mcp`
+- Run as an MCP server command: `licitacoes-mcp`
+- Generic MCP client config: `{"mcpServers": {"licitacoes": {"command": "licitacoes-mcp"}}}`
+- HTTP transport: `LICITACOES_MCP_TRANSPORT=streamable-http licitacoes-mcp`
+
+## Tools (15)
+
+Discovery on PNCP: buscar_editais, listar_contratacoes_publicadas,
+listar_oportunidades_abertas, listar_contratos_publicados, listar_atas_registro_precos.
+Tender detail on PNCP: detalhar_contratacao, listar_itens_contratacao,
+listar_arquivos_contratacao, listar_resultados_item.
+Price and supplier intelligence on Compras.gov.br: consultar_fornecedor,
+pesquisar_preco, consultar_contratos_orgao, listar_arp_vigentes,
+indicadores_compras, listar_modalidades.
+
+## Typical flow
+
+1. buscar_editais with a topic to find open tenders.
+2. detalhar_contratacao and listar_itens_contratacao to read the object, items and estimated values.
+3. listar_arquivos_contratacao to get the tender notice (edital) and attachments.
+4. pesquisar_preco or listar_atas_registro_precos to compare government prices.
+5. listar_resultados_item to see who won and at what price.
+
+## Sources and limits
+
+- PNCP, Portal Nacional de Contratacoes Publicas: https://pncp.gov.br
+- Compras.gov.br open data: https://dadosabertos.compras.gov.br
+- Independent project, not affiliated with the Brazilian federal government.
+  Always confirm in the original tender notice before deciding.
+
+## Links
+
+- Repository and full README: https://github.com/cYoren/licitacoes-mcp
